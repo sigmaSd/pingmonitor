@@ -2,30 +2,36 @@
 <component type="desktop-application">
   <id>io.github.sigmasd.pingmonitor</id>
   <name>Ping Monitor</name>
-  <summary>Monitor your ping</summary>
-  <developer_name>Bedis Nbiba</developer_name>
+  <summary>Live ping to any host, charted</summary>
+  <developer id="io.github.sigmasd">
+    <name>Bedis Nbiba</name>
+  </developer>
 
-  <metadata_license>CC0</metadata_license>
+  <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
 
   <description>
-    <p>Ping Monitor is a simple tool to monitor your network.</p>
+    <p>Ping Monitor pings several hosts at once and charts their answers live, so you can see when a connection slows down or drops.</p>
     <p>Features:</p>
     <ul>
-      <li>Display your ping in real time as a nice chart</li>
-      <li>Make it obvious when you're disconnected</li>
-      <li>Monitor download and upload speeds</li>
-      <li>Display local and public IP addresses</li>
-      <li>Automatically detect network and VPN changes</li>
+      <li>Several hosts on one chart, with the time without an answer in red</li>
+      <li>Average, slowest, loss and downtime of each since the app was opened, and a history that marks the bad moments</li>
+      <li>Download and upload speed, and the data used since the app was opened</li>
+      <li>Public and local IP addresses, updated when the network or VPN changes</li>
+      <li>Bookmarks with names</li>
     </ul>
   </description>
 
   <launchable type="desktop-id">io.github.sigmasd.pingmonitor.desktop</launchable>
 
   <screenshots>
-    <screenshot type="default" style="light">
-      <caption>Ping Monitor interface</caption>
-      <image>https://raw.githubusercontent.com/sigmaSd/pingmonitor/master/distro/demo-init.png</image>
+    <screenshot type="default">
+      <caption>The live chart, the table and the history</caption>
+      <image>https://raw.githubusercontent.com/sigmaSd/pingmonitor/v0.10.0/docs/screenshots/main-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>In the dark theme</caption>
+      <image>https://raw.githubusercontent.com/sigmaSd/pingmonitor/v0.10.0/docs/screenshots/main-dark.png</image>
     </screenshot>
   </screenshots>
 
@@ -35,6 +41,15 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.10.0" date="2026-12-22">
+      <description>
+        <p>Security: the app no longer answers other devices on the network</p>
+        <p>Show the data used since the app was opened, download and upload</p>
+        <p>Show each host's average, slowest answer, loss and downtime since the app was opened, with a history</p>
+        <p>Fix ping giving up on computers without IPv6, and explain what to do when the system doesn't allow it</p>
+        <p>Now runs on Electron</p>
+      </description>
+    </release>
     <release version="0.9.7" date="2026-07-14">
       <description>
         <p>Handle timeouts correctly</p>

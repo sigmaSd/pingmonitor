@@ -1,0 +1,80 @@
+# Packaging (`vp run dist`, after `vp build` and `vp pack`): electron-builder, into dist/packages/.
+# The package holds Electron, the bundled main process (dist/app/electron.mjs and its chunks) and the built page:
+# no node_modules, everything is bundled. Linux only: the app reads the output of Linux's ping and Linux's traffic
+# counters. AppImage (runs anywhere, updates itself without root), .rpm and .deb (the .rpm needs rpm-build and
+# libxcrypt-compat on the machine that builds it: tools/dist-check.ts says so first).
+
+appId: io.github.sigmasd.pingmonitor
+productName: Ping Monitor
+copyright: Copyright © 2026 Bedis Nbiba
+directories:
+  output: dist/packages
+files:
+  - dist/app/**
+  - "!dist/app/android.mjs"
+  - app/ui/dist/**
+  - app/icon.png
+  - package.json
+  - "!**/node_modules/**"
+asar: true
+
+linux:
+  target: [AppImage, deb, rpm]
+  category: Network
+  icon: app/icon.png
+  executableName: pingmonitor
+  maintainer: Bedis Nbiba
+  synopsis: Live ping to any host, charted
+  description: Pings several hosts at once and charts the answers, with the downtime since the app was opened, the network's speed and the data used.
+  syncDesktopName: true # the window belongs to pingmonitor.desktop (package.json desktopName)
+  desktop:
+    entry:
+      Name: Ping Monitor
+      Comment: Live ping to any host, charted
+      Keywords: ping;network;latency;monitor;
+appImage:
+  artifactName: PingMonitor-${version}-${arch}.AppImage
+# the current AppImage runtime (libfuse 3 built in): the old default needs FUSE 2, gone from Fedora
+toolsets:
+  appimage: "1.0.3"
+deb:
+  artifactName: pingmonitor_${version}_${arch}.deb
+  # the app runs the system's ping
+  depends:
+    [
+      libgtk-3-0,
+      libnotify4,
+      libnss3,
+      libxss1,
+      libxtst6,
+      xdg-utils,
+      libatspi2.0-0,
+      libuuid1,
+      libsecret-1-0,
+      iputils-ping,
+    ]
+rpm:
+  artifactName: pingmonitor-${version}.${arch}.rpm
+  depends:
+    [
+      gtk3,
+      libnotify,
+      nss,
+      libXScrnSaver,
+      (libXtst or libXtst6),
+      xdg-utils,
+      at-spi2-core,
+      (libuuid or libuuid1),
+      iputils,
+    ]
+  # no /usr/lib/.build-id links: every Electron app ships the same binaries, so two of them installed with
+  # dnf conflict ("file /usr/lib/.build-id/… conflicts with file from package …")
+  fpm: ["--rpm-rpmbuild-define", "_build_id_links none"]
+
+# Where updates come from (shell/electron/updates.ts): the GitHub releases of sigmaSd/pingmonitor. The app asks
+# github.com once at launch and once a day.
+publish:
+  provider: github
+  owner: sigmaSd
+  repo: pingmonitor
+  releaseType: draft # CI publishes it once every build is in (.github/workflows/release.yml)

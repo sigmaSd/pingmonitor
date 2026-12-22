@@ -1,93 +1,36 @@
 # Ping Monitor
 
-A live ping/network chart — real-time latency to any host, tracked
-simultaneously across multiple hosts, graphed with Chart.js. Desktop (Linux,
-GTK4) and Android.
+Pings several hosts at once and charts the answers live, for Linux and Android.
 
-![image](./distro/demo-init.png)
+![The live chart, the table and the history (sample data)](docs/screenshots/main-dark.png)
 
-## Download
+<img src="docs/screenshots/phone-dark.png" width="300" alt="On a phone (sample data)">
 
-**Stable releases** are on Flathub:
+## Get it
 
-<a href='https://flathub.org/en/apps/io.github.sigmasd.pingmonitor'><img width='240' alt='Download on Flathub' src='https://flathub.org/assets/badges/flathub-badge-en.png'/></a>
+- **Linux**: the AppImage, .deb or .rpm from the [latest release](https://github.com/sigmaSd/pingmonitor/releases/latest), or
+  [Flathub](https://flathub.org/en/apps/io.github.sigmasd.pingmonitor)
+- **Android**: the APK from the [latest release](https://github.com/sigmaSd/pingmonitor/releases/latest)
 
-**Every commit to `master`** also rebuilds and republishes under
-[the `latest` release](https://github.com/sigmaSd/pingmonitor/releases/tag/latest)
-— for trying what's on `master` between Flathub releases, not a stable channel
-itself:
+## Features
 
-| Platform    | Get                         | Run                                                                         |
-| ----------- | --------------------------- | --------------------------------------------------------------------------- |
-| Linux (x64) | `pingmonitor-linux-x64.zip` | unzip, run `./pingChart` (needs GTK4 + libadwaita installed)                |
-| Android     | `pingmonitor-android.apk`   | `adb install -r pingmonitor-android.apk`, or download on-device and open it |
+- Several hosts on one chart, with the time without an answer in red
+- Average, slowest, loss and downtime of each since the app was opened, and a history that marks the bad moments
+- Download and upload speed, and the data used since the app was opened (Linux)
+- Public and local IP addresses, updated when the network or VPN changes
+- Bookmarks with names
 
-The Android build is unsigned (a debug-keystore CI build, not notarized) —
-Android will warn about installing from an unknown source on first run.
+## Build
 
-## How it's built
-
-The UI (`web/`) is a single static page — `index.html` plus a small `assets/`
-(Chart.js is loaded from a CDN). That's what makes both targets possible from
-one codebase:
-
-- **Desktop**: `src/webview/main.ts` opens a GTK4 window
-  ([`@sigmasd/gtk`](https://jsr.io/@sigmasd/gtk)) and points a
-  [`@webview/webview`](https://jsr.io/@webview/webview) widget at
-  `src/backend/server.ts`, a `Deno.serve()` worker that serves `web/`, handles
-  bookmarks/saved-monitors persistence and network info over a WebSocket, and
-  spawns `ping` as a subprocess for live results.
-- **Android**: packaged by [denoapk](https://github.com/sigmaSd/denoapk), which
-  wraps `web/` in a native WebView shell — there's no Deno runtime or WebSocket
-  server on the device, so `denoapk.execStream("ping", ["-O",
-  host])` replaces
-  the WebSocket for the one thing that actually needs to run live on-device: the
-  ping itself, streamed from a native subprocess straight to the page.
-  Bookmarks, saved-monitor persistence, and network/bandwidth info stay
-  desktop-only (`Deno.networkInterfaces()` and `/proc/net/dev` have no
-  Android/browser equivalent) — hidden on Android via `denoapk.platform` rather
-  than left showing as permanently stuck "Loading…" text.
-
-`web/index.html` is the one file that runs unchanged on both platforms;
-`src/backend/server.ts` delegates all `/__denoapk/*` routes (`runtime.js`,
-`proxy`, `exec`, `exec-stream`) to denoapk's `handleDenoapkRequest` helper (with
-`exec` enabled), so `denoapk.execStream(...)` means the same thing wherever it
-runs. The Android shell implements those same routes natively.
-
-## Build from source
-
-```
-deno task compile   # -> ./pingChart (desktop, this machine's arch)
+```bash
+pnpm install
+pnpm run dev        # the desktop app
+pnpm run appimage   # dist/packages/
+pnpm run apk        # dist/, with nodeapk (needs a JDK)
 ```
 
-or, for Android (needs a JDK; [denoapk](https://github.com/sigmaSd/denoapk)
-bootstraps the rest of the Android SDK on first run):
-
-```
-deno run -A jsr:@sigmasd/denoapk build .   # -> dist/pingmonitor.apk
-```
-
-For day-to-day development:
-
-```
-deno task dev            # desktop: runs the GTK app (web/ is served from disk; restart for src/ changes)
-deno task dev:android    # Android: rebuilds the APK, installs + launches it on a device, streams logcat
-```
-
-`dev:android` picks the connected device (`--device <serial>` or
-`$ANDROID_SERIAL` to choose when several are attached); pass `--no-logs` to skip
-the log stream.
-
-## Project layout
-
-```
-src/backend/  Deno.serve() worker: serves web/, ping subprocess, WebSocket
-src/webview/  GTK4 + webview desktop entry point
-web/          the UI -- the one thing that runs on both platforms
-assets/       app icon source
-distro/       Flathub packaging metadata
-```
+See [packaging and releasing](docs/packaging.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT

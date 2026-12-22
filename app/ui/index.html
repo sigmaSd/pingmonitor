@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Ping Monitor</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="name">Ping Monitor <small id="version"></small></div>
+      <form id="add">
+        <input
+          id="host"
+          list="saved"
+          placeholder="IP / Hostname"
+          aria-label="Host to monitor"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+        />
+        <datalist id="saved"></datalist>
+        <button title="Monitor this host" aria-label="Monitor this host" data-icon="add"></button>
+      </form>
+      <button
+        id="bookmarks-open"
+        type="button"
+        title="Bookmarks"
+        aria-label="Bookmarks"
+        data-icon="bookmark"
+      ></button>
+      <button id="pause" type="button" title="Pause" aria-label="Pause" data-icon="pause"></button>
+      <dl id="traffic" hidden>
+        <div>
+          <dt title="Download">↓</dt>
+          <dd id="down-speed"></dd>
+          <dd class="total" id="down" title="Downloaded by this computer since Ping Monitor was opened"></dd>
+        </div>
+        <div>
+          <dt title="Upload">↑</dt>
+          <dd id="up-speed"></dd>
+          <dd class="total" id="up" title="Uploaded by this computer since Ping Monitor was opened"></dd>
+        </div>
+      </dl>
+    </header>
+
+    <div id="notices"></div>
+
+    <main>
+      <section class="live">
+        <canvas
+          id="live"
+          role="img"
+          aria-label="Ping over the last minute; the table below has the numbers"
+        ></canvas>
+      </section>
+
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Host</th>
+            <th scope="col">Now</th>
+            <th scope="col">Average</th>
+            <th scope="col">Slowest</th>
+            <th scope="col">Lost</th>
+            <th scope="col">Downtime</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="hosts"></tbody>
+      </table>
+
+      <section class="history">
+        <header>
+          <h2>Since opening</h2>
+          <span id="since"></span>
+          <span class="key"><i class="slow"></i>unusually slow</span>
+          <span class="key"><i class="lost"></i>no answer</span>
+        </header>
+        <div id="strips"></div>
+      </section>
+    </main>
+
+    <footer>
+      <span><b>Public IP</b> <span id="public-ip"></span></span>
+      <span id="local"><b>Local IP</b> <span id="local-ip"></span></span>
+    </footer>
+
+    <div id="tip" role="status" hidden></div>
+
+    <dialog id="bookmarks">
+      <header>
+        <h2>Bookmarks</h2>
+        <button
+          type="button"
+          id="bookmarks-close"
+          title="Close"
+          aria-label="Close"
+          data-icon="close"
+        ></button>
+      </header>
+      <ul id="bookmark-list"></ul>
+      <form id="bookmark-add">
+        <input
+          id="bookmark-host"
+          placeholder="IP / Hostname"
+          aria-label="Host"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          required
+        />
+        <input id="bookmark-name" placeholder="Name" aria-label="Name" maxlength="100" autocomplete="off" />
+        <button title="Save" aria-label="Save" data-icon="add"></button>
+      </form>
+      <p id="bookmark-error" class="error" hidden></p>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,504 @@
+:root {
+  --bg: #f5f5f7;
+  --panel: #ffffff;
+  --text: #26282c;
+  --muted: #62666e;
+  --line: #e2e3e7;
+  --button: #ececef;
+  --hover: #dfe0e5;
+  --accent: #1b64be;
+  --slow: #e09a00;
+  --lost: #dc3c3d;
+  --lost-soft: rgb(220 60 61 / 14%);
+  --danger-text: #b72727;
+  /* the hosts' colours, in this order (told apart by colour-blind eyes too; none is --slow or --lost) */
+  --host-0: #257de0;
+  --host-1: #00b894;
+  --host-2: #6a4ce2;
+  --host-3: #ee7fac;
+  --host-4: #008a17;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --panel: #1e1e1e;
+    --text: #e6e6e6;
+    --muted: #a0a3a9;
+    --line: #333437;
+    --button: #2e2f32;
+    --hover: #3c3e42;
+    --accent: #6aabf1;
+    --slow: #fbb315;
+    --lost: #e5484a;
+    --lost-soft: rgb(229 72 74 / 20%);
+    --danger-text: #ff8a8a;
+    --host-0: #338ced;
+    --host-1: #00a888;
+    --host-2: #9887ef;
+    --host-3: #e24d8b;
+    --host-4: #0aac23;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* the page never scrolls: no scrollbar beside the window's buttons */
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+}
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--button);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--hover);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+input {
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+.error {
+  color: var(--danger-text);
+}
+
+/* The top bar is the window's title bar in Electron (shell/electron/windows.ts): dragging it moves the window, whose
+   buttons are drawn over its right end, so it keeps clear of them. Solid, in the overlay's colour. */
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 9px 16px;
+  padding-right: max(16px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 12px));
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.topbar :is(button, input, form) {
+  -webkit-app-region: no-drag;
+}
+.name {
+  margin-right: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.name small {
+  color: var(--muted);
+  font-weight: 400;
+}
+#add {
+  display: flex;
+  gap: 8px;
+}
+#host {
+  width: 190px;
+  user-select: text;
+}
+#traffic {
+  display: flex;
+  gap: 20px;
+  margin: 0 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+#traffic div {
+  display: grid;
+  grid-template-columns: auto minmax(5.5em, auto);
+  column-gap: 6px;
+  line-height: 1.25;
+}
+#traffic dt {
+  grid-row: span 2;
+  align-self: center;
+  color: var(--muted);
+}
+#traffic dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#traffic .total {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+#notices > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+#notices p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+#notices code {
+  flex: 0 1 auto;
+  overflow-wrap: anywhere;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--bg);
+  user-select: all;
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: auto;
+  scrollbar-width: none;
+  padding: 16px;
+}
+main::-webkit-scrollbar {
+  display: none;
+}
+.live {
+  position: relative;
+  flex: 1 0 220px;
+  max-height: 460px;
+  min-height: 0;
+}
+.live canvas {
+  position: absolute;
+  inset: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+th {
+  padding: 4px 8px;
+  color: var(--muted);
+  font-weight: 500;
+  text-align: right;
+}
+td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+:is(th, td):first-child {
+  text-align: left;
+}
+td:first-child {
+  width: 40%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+td:first-child small {
+  margin-left: 6px;
+  color: var(--muted);
+  font-weight: 400;
+}
+td:last-child {
+  width: 44px;
+}
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--host);
+}
+td.bad {
+  color: var(--danger-text);
+  font-weight: 600;
+}
+.plain {
+  min-width: 32px;
+  height: 32px;
+  background: none;
+  color: var(--muted);
+}
+.host-0 {
+  --host: var(--host-0);
+}
+.host-1 {
+  --host: var(--host-1);
+}
+.host-2 {
+  --host: var(--host-2);
+}
+.host-3 {
+  --host: var(--host-3);
+}
+.host-4 {
+  --host: var(--host-4);
+}
+
+.history header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.history h2 {
+  color: var(--text);
+  font-size: 14px;
+}
+#since {
+  margin-right: auto;
+}
+.key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+.key .slow {
+  background: var(--slow);
+}
+.key .lost {
+  background: var(--lost);
+}
+.strip {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+.strip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.strip canvas {
+  width: 100%;
+  height: 34px;
+  border-bottom: 1px solid var(--line);
+}
+
+footer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+footer b {
+  color: var(--accent);
+  font-weight: 600;
+}
+footer span span {
+  user-select: text;
+}
+
+#tip {
+  position: fixed;
+  z-index: 10;
+  max-width: 260px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 20%);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+#tip div:first-child {
+  color: var(--muted);
+}
+
+dialog {
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100vh - 80px);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: inherit;
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+dialog ul {
+  max-height: 45vh;
+  margin: 8px 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+dialog li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+dialog li div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+dialog li small {
+  display: block;
+  color: var(--muted);
+}
+dialog li.empty {
+  color: var(--muted);
+}
+dialog form {
+  display: flex;
+  gap: 8px;
+}
+dialog form input {
+  flex: 1;
+}
+
+/* A phone upright, or a narrow window: the bar takes two rows, and each host two lines (its name, then its numbers
+   with their labels) instead of seven squeezed columns. */
+@media (max-width: 760px) {
+  .name {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .topbar {
+    flex-wrap: wrap;
+    padding-left: 12px;
+  }
+  #add {
+    flex: 1;
+  }
+  #host {
+    flex: 1;
+    width: 0;
+  }
+  #traffic {
+    width: 100%;
+    margin: 0;
+  }
+  main {
+    padding: 12px;
+  }
+  table,
+  tbody {
+    display: block;
+  }
+  thead {
+    display: none;
+  }
+  tr {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    justify-content: space-between;
+    gap: 2px 8px;
+    position: relative;
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+  }
+  td {
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  td:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+    padding-right: 40px;
+  }
+  td:last-child {
+    position: absolute;
+    top: 3px;
+    right: 0;
+    width: auto;
+  }
+  td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 400;
+  }
+  .strip {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+/* a phone on its side */
+@media (max-height: 480px) {
+  .topbar {
+    min-height: 0;
+    padding-block: 5px;
+  }
+  .live {
+    flex-basis: 140px;
+  }
+}

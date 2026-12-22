@@ -1,0 +1,3 @@
+- Don't format code (no `vp check --fix`, no `vp fmt`): the pre-commit hook does it. Check with `vp lint` and `vp test`.
+- Heavy commands (`vp lint`, packaging) run memory-capped: `systemd-run --user --scope --quiet -p MemoryMax=3G -p MemorySwapMax=0 <cmd>`. Temporary files go in `~/dev/tmp`, never `/tmp`.
+- The local server never runs a command or fetches an address for a page: a page names a host, `cleanHost` (src/ping.ts) checks it, and `ping` only ever gets a numeric address.

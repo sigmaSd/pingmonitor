@@ -1,8 +1,9 @@
 [Desktop Entry]
 Name=Ping Monitor
-Comment=Monitor your ping
-Keywords=ping;network;monitor;
-Exec=run.sh
+Comment=Live ping to any host, charted
+Keywords=ping;network;latency;monitor;
+Exec=pingmonitor
 Icon=io.github.sigmasd.pingmonitor
 Type=Application
-Categories=Utility;
+Categories=Network;Monitor;
+StartupWMClass=io.github.sigmasd.pingmonitor

@@ -1,2 +1,7 @@
-pingChart
+node_modules/
 dist/
+app/ui/dist/
+.vitest/
+.claude/worktrees/
+.env
+pingChart

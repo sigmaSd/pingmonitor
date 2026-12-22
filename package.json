@@ -1,0 +1,47 @@
+{
+  "name": "pingmonitor",
+  "version": "0.10.0",
+  "private": true,
+  "description": "Live ping to any host, charted, with downtime history and network usage. Linux and Android.",
+  "homepage": "https://github.com/sigmaSd/pingmonitor",
+  "license": "MIT",
+  "author": "Bedis Nbiba",
+  "type": "module",
+  "main": "dist/app/electron.mjs",
+  "scripts": {
+    "dev": "vp build && vp pack && electron . --dev",
+    "dist": "node tools/dist-check.ts && vp build && vp pack && electron-builder --config shell/electron/builder.yml",
+    "appimage": "vp build && vp pack && electron-builder --config shell/electron/builder.yml --linux AppImage",
+    "install-app": "vp run appimage && node tools/install.ts",
+    "apk": "vp build && vp pack && nodeapk build",
+    "apk-dev": "vp build && vp pack && nodeapk build --dev --install"
+  },
+  "dependencies": {
+    "chart.js": "^4.6.3",
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "@sigmasd/nodeapk": "^0.2.0",
+    "@types/node": "^24.19.5",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "typescript": "^7.1.2",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": ">=24.11"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "desktopName": "pingmonitor.desktop",
+  "nodeapk": {
+    "id": "io.github.sigmasd.pingmonitor",
+    "name": "Ping Monitor",
+    "icon": "app/icon.png",
+    "entry": "dist/app/android.mjs",
+    "files": [
+      "dist/app",
+      "app/ui/dist"
+    ]
+  },
+  "productName": "Ping Monitor"
+}
