@@ -23,12 +23,14 @@ interface Shot {
   /** Run in the page first. */
   before?: string;
   ping?: "not-allowed";
+  /** As the Android app shows it: without the traffic, which Android doesn't tell. */
+  android?: boolean;
 }
 const SHOTS: Shot[] = [
   { name: "main-dark", theme: "dark", width: 1000, height: 700 },
   { name: "main-light", theme: "light", width: 1000, height: 700 },
-  { name: "phone-dark", theme: "dark", width: 390, height: 800 },
-  { name: "phone-side", theme: "light", width: 800, height: 360 },
+  { name: "phone-dark", theme: "dark", width: 390, height: 800, android: true },
+  { name: "phone-side", theme: "light", width: 800, height: 360, android: true },
   {
     name: "bookmarks",
     theme: "light",
@@ -63,7 +65,7 @@ function sample(host: string, s: number, end: number): number | null {
   return ms + spread * (random() - 0.3) + slow + (random() < 0.01 ? spread * 1.5 : 0);
 }
 
-function demo(problem: Shot["ping"]) {
+function demo({ ping: problem, android }: Shot) {
   const clock = Date.now.bind(Date);
   const end = MINUTES * 60;
   const pings: Record<string, PingEvents> = {};
@@ -91,6 +93,7 @@ function demo(problem: Shot["ping"]) {
       return { start: () => {}, stop: () => {} };
     },
     meter: new TrafficMeter(Date.now(), () => {
+      if (android) return null;
       if (reads++ === 1) [down, up] = [1_240_000_000, 86_400_000];
       else if (reads > 1) [down, up] = [down + 2_300_000 + 400_000 * random(), up + 51_000 + 9000 * random()];
       return new Map([["wlan0", { down, up }]]);
@@ -122,7 +125,7 @@ async function main() {
 }
 
 async function shoot(shot: Shot) {
-  const { monitor, stop } = demo(shot.ping);
+  const { monitor, stop } = demo(shot);
   const pages = fileURLToPath(new URL("../app/ui/dist/", import.meta.url));
   const served = await serve(monitor, { pages, port: 0 });
   nativeTheme.themeSource = shot.theme;

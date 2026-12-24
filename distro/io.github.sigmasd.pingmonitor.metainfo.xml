@@ -27,11 +27,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>The live chart, the table and the history</caption>
-      <image>https://raw.githubusercontent.com/sigmaSd/pingmonitor/v0.10.0/docs/screenshots/main-light.png</image>
+      <image>https://raw.githubusercontent.com/sigmaSd/pingmonitor/v0.10.1/docs/screenshots/main-light.png</image>
     </screenshot>
     <screenshot>
       <caption>In the dark theme</caption>
-      <image>https://raw.githubusercontent.com/sigmaSd/pingmonitor/v0.10.0/docs/screenshots/main-dark.png</image>
+      <image>https://raw.githubusercontent.com/sigmaSd/pingmonitor/v0.10.1/docs/screenshots/main-dark.png</image>
     </screenshot>
   </screenshots>
 
@@ -41,6 +41,11 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.10.1" date="2026-12-24">
+      <description>
+        <p>Fix pings on Android, where every host showed "No answer" (nothing changes on Linux)</p>
+      </description>
+    </release>
     <release version="0.10.0" date="2026-12-22">
       <description>
         <p>Security: the app no longer answers other devices on the network</p>
