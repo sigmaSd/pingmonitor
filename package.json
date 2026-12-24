@@ -1,6 +1,6 @@
 {
   "name": "pingmonitor",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "private": true,
   "description": "Live ping to any host, charted, with downtime history and network usage. Linux and Android.",
   "homepage": "https://github.com/sigmaSd/pingmonitor",
@@ -41,6 +41,9 @@
     "files": [
       "dist/app",
       "app/ui/dist"
+    ],
+    "permissions": [
+      "background"
     ]
   },
   "productName": "Ping Monitor"
