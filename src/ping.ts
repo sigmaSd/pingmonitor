@@ -1,7 +1,7 @@
 // One host, pinged once a second by the system's own `ping` (iputils on Linux, Android's on a phone), its output
 // read line by line. The host comes from the user (or a saved file), so it's never given to ping as typed: it is
 // checked, looked up here, and ping only ever gets the numeric address (`-4 1.1.1.1`), which can't be an option.
-// Saying -4 or -6 also spares ping a try at IPv6 where the kernel has none, which made it give up (issue #6).
+// On Linux, saying -4 or -6 also spares ping a try at IPv6 where the kernel has none, which made it give up (issue #6).
 
 import { spawn, type ChildProcess } from "node:child_process";
 import { ADDRCONFIG } from "node:dns";
@@ -81,7 +81,13 @@ export async function addressOf(host: string): Promise<string | null> {
   return null;
 }
 
-export const pingArgs = (address: string) => ["-n", "-O", isIPv6(address) ? "-6" : "-4", address];
+/** The program and its arguments. Android's ping is an older iputils: it has no -4 or -6 (it prints its usage and
+ *  quits), and IPv6 has a program of its own. */
+export function pingCommand(address: string, platform: string = process.platform): [string, string[]] {
+  const v6 = isIPv6(address);
+  if (platform === "android") return [v6 ? "ping6" : "ping", ["-n", "-O", address]];
+  return ["ping", ["-n", "-O", v6 ? "-6" : "-4", address]];
+}
 
 /** Each `ping` started, by any session: its sequence starts again from 1, so a ping's key needs both. */
 let runs = 0;
@@ -90,7 +96,7 @@ let runs = 0;
 export class PingSession {
   readonly #host: string;
   readonly #events: PingEvents;
-  readonly #command: string;
+  readonly #command: string | undefined;
   #child: ChildProcess | null = null;
   #retry: ReturnType<typeof setTimeout> | undefined;
   #watch: ReturnType<typeof setInterval> | undefined;
@@ -99,7 +105,8 @@ export class PingSession {
   #told = 0; // the last sample, whoever made it
   #lostInRow = 0;
 
-  constructor(host: string, events: PingEvents, command = "ping") {
+  /** `command`: for tests, another program than the system's ping. */
+  constructor(host: string, events: PingEvents, command?: string) {
     this.#host = host;
     this.#events = events;
     this.#command = command;
@@ -139,7 +146,8 @@ export class PingSession {
     }
     const run = ++runs;
     // LC_ALL: ping's words are translated otherwise, and these are read
-    const child = spawn(this.#command, pingArgs(address), {
+    const [command, args] = pingCommand(address);
+    const child = spawn(this.#command ?? command, args, {
       env: { ...process.env, LC_ALL: "C" },
       stdio: ["ignore", "pipe", "pipe"],
     });

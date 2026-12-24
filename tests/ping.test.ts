@@ -2,7 +2,7 @@ import "./_env.ts";
 import { chmodSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vite-plus/test";
-import { cleanHost, parsePing, pingArgs, pingTrouble, PingSession, type Trouble } from "../src/ping.ts";
+import { cleanHost, parsePing, pingCommand, pingTrouble, PingSession, type Trouble } from "../src/ping.ts";
 import { scratch, until } from "./_env.ts";
 
 test("hosts: addresses and names, and what a pasted web address points to", () => {
@@ -38,8 +38,13 @@ test("hosts: options, commands, markup and mistyped addresses are refused", () =
 });
 
 test("ping is told the address family (issue #6), and gets nothing but the address", () => {
-  expect(pingArgs("1.1.1.1")).toEqual(["-n", "-O", "-4", "1.1.1.1"]);
-  expect(pingArgs("::1")).toEqual(["-n", "-O", "-6", "::1"]);
+  expect(pingCommand("1.1.1.1", "linux")).toEqual(["ping", ["-n", "-O", "-4", "1.1.1.1"]]);
+  expect(pingCommand("::1", "linux")).toEqual(["ping", ["-n", "-O", "-6", "::1"]]);
+});
+
+test("Android's ping has no -4 or -6, and IPv6 is ping6", () => {
+  expect(pingCommand("1.1.1.1", "android")).toEqual(["ping", ["-n", "-O", "1.1.1.1"]]);
+  expect(pingCommand("::1", "android")).toEqual(["ping6", ["-n", "-O", "::1"]]);
 });
 
 test("ping's lines: answers, missing answers, and the rest left out", () => {
